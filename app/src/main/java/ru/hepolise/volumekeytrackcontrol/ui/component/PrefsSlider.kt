@@ -3,14 +3,13 @@ package ru.hepolise.volumekeytrackcontrol.ui.component
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -27,10 +26,17 @@ fun PrefsSlider(
     debounceMillis: Long = 50,
 ) {
     val scope = rememberCoroutineScope()
-    var sliderValue by remember { mutableFloatStateOf(value.toFloat()) }
+    val sliderState = rememberSliderState(
+        value = value.toFloat(),
+        valueRange = valueRange
+    )
+
+    LaunchedEffect(value) {
+        sliderState.value = value.toFloat()
+    }
 
     val debouncedValue by remember {
-        derivedStateOf { sliderValue.toInt() }
+        derivedStateOf { sliderState.value.toInt() }
     }.debounce(debounceMillis, scope)
 
     LaunchedEffect(debouncedValue) {
@@ -40,12 +46,10 @@ fun PrefsSlider(
     }
 
     Slider(
-        value = value.toFloat(),
+        state = sliderState,
         onValueChange = {
-            sliderValue = it
             onValueChange(it.toInt())
         },
-        valueRange = valueRange,
         modifier = modifier.widthIn(max = 300.dp)
     )
 }
