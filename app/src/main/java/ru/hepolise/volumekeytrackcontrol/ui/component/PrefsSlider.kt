@@ -26,10 +26,12 @@ fun PrefsSlider(
     debounceMillis: Long = 50,
 ) {
     val scope = rememberCoroutineScope()
-    val sliderState = rememberSliderState(
-        value = value.toFloat(),
-        valueRange = valueRange
-    )
+    val sliderState = remember {
+        SliderState(
+            value = value.toFloat(),
+            valueRange = valueRange
+        )
+    }
 
     LaunchedEffect(value) {
         sliderState.value = value.toFloat()
