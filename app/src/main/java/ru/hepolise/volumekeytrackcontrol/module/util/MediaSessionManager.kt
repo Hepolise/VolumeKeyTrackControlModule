@@ -74,29 +74,41 @@ class MediaSessionManager(private val context: Context) {
 
     private val userHandleAll: UserHandle? by lazy { findUserHandleAll() }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun getActiveControllers(): List<MediaController>? {
-        sessionsForUserId?.let { method ->
-            runCatching {
-                return method.invoke(mediaSessionManager, null, USER_ALL) as List<MediaController>
-            }
-        }
-
-        val userHandle = userHandleAll
-        if (userHandle != null) {
-            sessionsForUserHandle?.let { method ->
-                runCatching {
-                    return method.invoke(mediaSessionManager, null, userHandle) as List<MediaController>
-                }
-            }
-        }
-
-        return try {
-            mediaSessionManager.getActiveSessions(null)
+@Suppress("UNCHECKED_CAST")
+private fun getActiveControllers(): List<MediaController>? {
+    sessionsForUserId?.let { method ->
+        try {
+            return method.invoke(
+                mediaSessionManager,
+                null,
+                USER_ALL
+            ) as List<MediaController>
         } catch (_: Exception) {
-            null
+            // Fall back to UserHandle.
         }
     }
+
+    val userHandle = userHandleAll
+    if (userHandle != null) {
+        sessionsForUserHandle?.let { method ->
+            try {
+                return method.invoke(
+                    mediaSessionManager,
+                    null,
+                    userHandle
+                ) as List<MediaController>
+            } catch (_: Exception) {
+                // Fall back to public API.
+            }
+        }
+    }
+
+    return try {
+        mediaSessionManager.getActiveSessions(null)
+    } catch (_: Exception) {
+        null
+    }
+}
 
     @SuppressLint("BlockedPrivateApi")
     private fun findUserHandleAll(): UserHandle? {
